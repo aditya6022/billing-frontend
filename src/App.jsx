@@ -129,9 +129,10 @@ function App() {
 
     try {
 
+      // SAVE INVOICE
       const response = await axios.post(
 
-        "http://localhost:8080/invoice",
+        "https://billing-backend-orxi.onrender.com/invoice",
 
         invoiceData
 
@@ -139,9 +140,10 @@ function App() {
 
       const invoiceId = response.data.id;
 
+      // DOWNLOAD PDF
       const pdfResponse = await axios.get(
 
-        `http://localhost:8080/invoice/pdf/${invoiceId}`,
+        `https://billing-backend-orxi.onrender.com/invoice/pdf/${invoiceId}`,
 
         {
           responseType: "blob"
@@ -149,6 +151,7 @@ function App() {
 
       );
 
+      // LOCAL DOWNLOAD
       const url =
         window.URL.createObjectURL(
           new Blob([pdfResponse.data])
@@ -170,7 +173,19 @@ function App() {
 
       link.click();
 
-      alert("Bill Generated Successfully");
+      // SUCCESS MESSAGE
+      if (customer.customerEmail) {
+
+        alert(
+          "Bill Downloaded Successfully & Mail Sent Successfully"
+        );
+
+      } else {
+
+        alert(
+          "Bill Downloaded Successfully"
+        );
+      }
 
     } catch (error) {
 
