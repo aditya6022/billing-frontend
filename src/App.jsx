@@ -1,7 +1,32 @@
 import { useState } from "react";
 import axios from "axios";
 
+import "./App.css";
+
+import { motion } from "framer-motion";
+
+import {
+  FaPlus,
+  FaTrash,
+  FaFileExport,
+  FaUndo,
+  FaEye,
+  FaUser,
+  FaEnvelope,
+  FaPhone,
+  FaMapMarkerAlt
+} from "react-icons/fa";
+
+import { ClipLoader } from "react-spinners";
+
+import toast, { Toaster } from "react-hot-toast";
+
 function App() {
+
+  const [loading, setLoading] = useState(false);
+
+  const currentDate =
+    new Date().toLocaleDateString();
 
   const [customer, setCustomer] = useState({
 
@@ -40,7 +65,8 @@ function App() {
 
     const values = [...items];
 
-    values[index][e.target.name] = e.target.value;
+    values[index][e.target.name] =
+      e.target.value;
 
     const price =
       parseFloat(values[index].price) || 0;
@@ -48,12 +74,13 @@ function App() {
     const quantity =
       parseFloat(values[index].quantity) || 0;
 
-    values[index].amount = price * quantity;
+    values[index].amount =
+      price * quantity;
 
     setItems(values);
   };
 
-  // ADD ITEM ROW
+  // ADD ITEM
   const addItemRow = () => {
 
     setItems([
@@ -70,12 +97,14 @@ function App() {
     ]);
   };
 
-  // DELETE ROW
+  // DELETE ITEM
   const deleteItemRow = (index) => {
 
     if (items.length === 1) {
 
-      alert("At least one item row is required");
+      toast.error(
+        "At least one item row is required"
+      );
 
       return;
     }
@@ -86,7 +115,7 @@ function App() {
     setItems(updatedItems);
   };
 
-  // RESET FORM
+  // RESET
   const resetForm = () => {
 
     setCustomer({
@@ -108,6 +137,16 @@ function App() {
       }
 
     ]);
+
+    toast.success("Form Reset Successfully");
+  };
+
+  // PREVIEW
+  const previewBill = () => {
+
+    toast.success(
+      "Preview feature coming next"
+    );
   };
 
   // EXPORT BILL
@@ -115,19 +154,25 @@ function App() {
 
     const invoiceData = {
 
-      customerName: customer.customerName,
+      customerName:
+        customer.customerName,
 
-      customerEmail: customer.customerEmail,
+      customerEmail:
+        customer.customerEmail,
 
-      customerMobile: customer.customerMobile,
+      customerMobile:
+        customer.customerMobile,
 
-      customerAddress: customer.customerAddress,
+      customerAddress:
+        customer.customerAddress,
 
       items: items
 
     };
 
     try {
+
+      setLoading(true);
 
       // SAVE INVOICE
       const response = await axios.post(
@@ -138,23 +183,27 @@ function App() {
 
       );
 
-      const invoiceId = response.data.id;
+      const invoiceId =
+        response.data.id;
 
       // DOWNLOAD PDF
-      const pdfResponse = await axios.get(
+      const pdfResponse =
+        await axios.get(
 
-        `https://billing-backend-orxi.onrender.com/invoice/pdf/${invoiceId}`,
+          `https://billing-backend-orxi.onrender.com/invoice/pdf/${invoiceId}`,
 
-        {
-          responseType: "blob"
-        }
+          {
+            responseType: "blob"
+          }
 
-      );
+        );
 
       // LOCAL DOWNLOAD
       const url =
         window.URL.createObjectURL(
+
           new Blob([pdfResponse.data])
+
         );
 
       const link =
@@ -167,23 +216,29 @@ function App() {
         "download",
 
         `${response.data.invoiceNumber}.pdf`
+
       );
 
       document.body.appendChild(link);
 
       link.click();
 
-      // SUCCESS MESSAGE
+      setLoading(false);
+
       if (customer.customerEmail) {
 
-        alert(
-          "Bill Downloaded Successfully & Mail Sent Successfully"
+        toast.success(
+
+          "Bill Downloaded & Mail Sent Successfully"
+
         );
 
       } else {
 
-        alert(
+        toast.success(
+
           "Bill Downloaded Successfully"
+
         );
       }
 
@@ -191,7 +246,13 @@ function App() {
 
       console.log(error);
 
-      alert("Error while generating bill");
+      setLoading(false);
+
+      toast.error(
+
+        "Error while generating bill"
+
+      );
     }
   };
 
@@ -221,391 +282,434 @@ function App() {
 
   return (
 
-    <div
-      className="container-fluid py-4"
-      style={{
-        background:
-          "linear-gradient(135deg, #dfe9f3 0%, #ffffff 100%)",
-        minHeight: "100vh"
-      }}
-    >
+    <div className="main-container">
 
-      <div className="row justify-content-center">
+      <Toaster position="top-right" />
 
-        <div className="col-lg-11">
+      {/* LOADING */}
 
-          <div
-            className="card border-0 shadow-lg p-4"
-            style={{
-              borderRadius: "28px",
-              background: "white"
-            }}
-          >
+      {
+        loading && (
 
-            {/* HEADER */}
+          <div className="loading-overlay">
 
-            <div className="d-flex align-items-center gap-3 mb-4">
+            <ClipLoader
+              color="#7c3aed"
+              size={80}
+            />
 
-              <div
-                style={{
-                  width: "80px",
-                  height: "80px",
-                  borderRadius: "50%",
-                  background:
-                    "linear-gradient(to right, #4facfe, #00f2fe)",
-                  display: "flex",
-                  justifyContent: "center",
-                  alignItems: "center",
-                  color: "white",
-                  fontSize: "34px",
-                  fontWeight: "bold",
-                  boxShadow: "0 4px 15px rgba(0,0,0,0.2)"
-                }}
-              >
-                VT
+          </div>
+        )
+      }
+
+      {/* BACKGROUND BLUR */}
+
+      <div className="background-blur blur-one"></div>
+
+      <div className="background-blur blur-two"></div>
+
+      <div className="container-fluid">
+
+        <motion.div
+
+          initial={{
+            opacity: 0,
+            y: 40
+          }}
+
+          animate={{
+            opacity: 1,
+            y: 0
+          }}
+
+          transition={{
+            duration: 0.7
+          }}
+
+          className="billing-card"
+        >
+
+          {/* HEADER */}
+
+          <div className="row align-items-center">
+
+            <div className="col-lg-8">
+
+              <div className="d-flex align-items-center gap-4">
+
+                <div className="logo-circle">
+                  VT
+                </div>
+
+                <div>
+
+                  <h1 className="brand-title">
+                    Vivek Traders
+                  </h1>
+
+                  <p className="brand-subtitle">
+                    Smart Premium Billing System
+                  </p>
+
+                </div>
+
               </div>
 
-              <div>
+            </div>
 
-                <h1
-                  className="m-0"
-                  style={{
-                    color: "#0d6efd",
-                    fontWeight: "bold"
-                  }}
-                >
-                  Vivek Traders
-                </h1>
+            <div className="col-lg-4">
 
-                <p
-                  className="m-0 text-muted"
-                  style={{
-                    fontSize: "20px"
-                  }}
-                >
-                  Smart Premium Billing System
+              <div className="top-right-card">
+
+                <h6>
+                  Invoice Dashboard
+                </h6>
+
+                <p>
+                  Date : {currentDate}
+                </p>
+
+                <p>
+                  Status : Active
                 </p>
 
               </div>
 
             </div>
 
-            {/* CUSTOMER DETAILS */}
+          </div>
 
-            <div className="row mb-4">
+          {/* FORM */}
 
-              <div className="col-md-3">
+          <div className="form-section">
 
-                <label className="fw-bold mb-2">
-                  Customer Name
-                </label>
+            <h3 className="section-title">
+              Customer Information
+            </h3>
 
-                <input
-                  type="text"
-                  className="form-control shadow-sm"
-                  name="customerName"
-                  value={customer.customerName}
-                  onChange={handleCustomerChange}
-                  placeholder="Enter name"
-                />
-
-              </div>
+            <div className="row g-4">
 
               <div className="col-md-3">
 
-                <label className="fw-bold mb-2">
-                  Customer Email
-                </label>
+                <div className="position-relative">
 
-                <input
-                  type="email"
-                  className="form-control shadow-sm"
-                  name="customerEmail"
-                  value={customer.customerEmail}
-                  onChange={handleCustomerChange}
-                  placeholder="Enter email"
-                />
-
-              </div>
-
-              <div className="col-md-3">
-
-                <label className="fw-bold mb-2">
-                  Mobile Number
-                </label>
-
-                <input
-                  type="text"
-                  className="form-control shadow-sm"
-                  name="customerMobile"
-                  value={customer.customerMobile}
-                  onChange={handleCustomerChange}
-                  placeholder="Enter mobile"
-                />
-
-              </div>
-
-              <div className="col-md-3">
-
-                <label className="fw-bold mb-2">
-                  Customer Address
-                </label>
-
-                <input
-                  type="text"
-                  className="form-control shadow-sm"
-                  name="customerAddress"
-                  value={customer.customerAddress}
-                  onChange={handleCustomerChange}
-                  placeholder="Enter address"
-                />
-
-              </div>
-
-            </div>
-
-            {/* TABLE */}
-
-            <div
-              className="table-responsive"
-              style={{
-                border: "1px solid #d9d9d9",
-                borderRadius: "14px",
-                overflow: "hidden"
-              }}
-            >
-
-              <table
-                className="table table-bordered align-middle mb-0"
-                style={{
-                  backgroundColor: "white"
-                }}
-              >
-
-                <thead
-                  style={{
-                    backgroundColor: "#f8fbff"
-                  }}
-                >
-
-                  <tr>
-
-                    <th className="text-center">
-                      Sr No
-                    </th>
-
-                    <th className="text-center">
-                      Item Name
-                    </th>
-
-                    <th className="text-center">
-                      Price
-                    </th>
-
-                    <th className="text-center">
-                      Quantity
-                    </th>
-
-                    <th className="text-center">
-                      Amount
-                    </th>
-
-                    <th className="text-center">
-                      Action
-                    </th>
-
-                  </tr>
-
-                </thead>
-
-                <tbody>
-
-                  {
-                    items.map((item, index) => (
-
-                      <tr key={index}>
-
-                        <td className="text-center fw-bold">
-                          {index + 1}
-                        </td>
-
-                        <td>
-
-                          <input
-                            type="text"
-                            className="form-control"
-                            name="itemName"
-                            value={item.itemName}
-                            onChange={(e) =>
-                              handleItemChange(index, e)
-                            }
-                            placeholder="Item name"
-                          />
-
-                        </td>
-
-                        <td>
-
-                          <input
-                            type="number"
-                            className="form-control"
-                            name="price"
-                            value={item.price}
-                            onChange={(e) =>
-                              handleItemChange(index, e)
-                            }
-                            placeholder="Price"
-                          />
-
-                        </td>
-
-                        <td>
-
-                          <input
-                            type="number"
-                            className="form-control"
-                            name="quantity"
-                            value={item.quantity}
-                            onChange={(e) =>
-                              handleItemChange(index, e)
-                            }
-                            placeholder="Qty"
-                          />
-
-                        </td>
-
-                        <td>
-
-                          <input
-                            type="text"
-                            className="form-control"
-                            value={item.amount}
-                            readOnly
-                          />
-
-                        </td>
-
-                        <td>
-
-                          <div className="d-flex gap-2 justify-content-center">
-
-                            <button
-                              className="btn btn-success"
-                              onClick={addItemRow}
-                            >
-                              +
-                            </button>
-
-                            <button
-                              className="btn btn-danger"
-                              onClick={() => deleteItemRow(index)}
-                            >
-                              🗑
-                            </button>
-
-                          </div>
-
-                        </td>
-
-                      </tr>
-                    ))
-                  }
-
-                  {/* TOTAL ROW */}
-
-                  <tr
+                  <FaUser
                     style={{
-                      backgroundColor: "#fcfcfc",
-                      fontWeight: "bold"
+                      position: "absolute",
+                      top: "20px",
+                      left: "15px",
+                      color: "#7c3aed"
                     }}
-                  >
+                  />
 
-                    <td colSpan="3"></td>
+                  <input
+                    type="text"
+                    className="form-control premium-input ps-5"
+                    name="customerName"
+                    value={customer.customerName}
+                    onChange={handleCustomerChange}
+                    placeholder="Customer Name"
+                  />
 
-                    <td
-                      className="text-center"
-                      style={{
-                        color: "#0d6efd",
-                        fontSize: "18px"
-                      }}
-                    >
-                      Total Quantity =
-                      <br />
-                      {totalQuantity}
-                    </td>
+                </div>
 
-                    <td
-                      className="text-center"
-                      style={{
-                        color: "green",
-                        fontSize: "18px"
-                      }}
-                    >
-                      Grand Total =
-                      <br />
-                      ₹ {grandTotal}
-                    </td>
+              </div>
 
-                    <td></td>
+              <div className="col-md-3">
 
-                  </tr>
+                <div className="position-relative">
 
-                </tbody>
+                  <FaEnvelope
+                    style={{
+                      position: "absolute",
+                      top: "20px",
+                      left: "15px",
+                      color: "#7c3aed"
+                    }}
+                  />
 
-              </table>
+                  <input
+                    type="email"
+                    className="form-control premium-input ps-5"
+                    name="customerEmail"
+                    value={customer.customerEmail}
+                    onChange={handleCustomerChange}
+                    placeholder="Customer Email"
+                  />
 
-            </div>
+                </div>
 
-            {/* DOTTED LINE */}
+              </div>
 
-            <div
-              style={{
-                borderBottom:
-                  "3px dotted #d5d5d5",
-                marginTop: "35px",
-                marginBottom: "35px"
-              }}
-            ></div>
+              <div className="col-md-3">
 
-            {/* BUTTONS */}
+                <div className="position-relative">
 
-            <div
-              className="d-flex justify-content-center gap-4"
-            >
+                  <FaPhone
+                    style={{
+                      position: "absolute",
+                      top: "20px",
+                      left: "15px",
+                      color: "#7c3aed"
+                    }}
+                  />
 
-              <button
-                className="btn btn-danger shadow"
-                onClick={resetForm}
-                style={{
-                  width: "220px",
-                  height: "55px",
-                  borderRadius: "12px",
-                  fontWeight: "bold",
-                  fontSize: "22px"
-                }}
-              >
-                🔄 Reset
-              </button>
+                  <input
+                    type="text"
+                    className="form-control premium-input ps-5"
+                    name="customerMobile"
+                    value={customer.customerMobile}
+                    onChange={handleCustomerChange}
+                    placeholder="Mobile Number"
+                  />
 
-              <button
-                className="btn btn-primary shadow"
-                onClick={exportBill}
-                style={{
-                  width: "220px",
-                  height: "55px",
-                  borderRadius: "12px",
-                  fontWeight: "bold",
-                  fontSize: "22px"
-                }}
-              >
-                ⬇ Export Bill
-              </button>
+                </div>
+
+              </div>
+
+              <div className="col-md-3">
+
+                <div className="position-relative">
+
+                  <FaMapMarkerAlt
+                    style={{
+                      position: "absolute",
+                      top: "20px",
+                      left: "15px",
+                      color: "#7c3aed"
+                    }}
+                  />
+
+                  <input
+                    type="text"
+                    className="form-control premium-input ps-5"
+                    name="customerAddress"
+                    value={customer.customerAddress}
+                    onChange={handleCustomerChange}
+                    placeholder="Customer Address"
+                  />
+
+                </div>
+
+              </div>
 
             </div>
 
           </div>
 
-        </div>
+          {/* TABLE */}
+
+          <div className="billing-table table-responsive">
+
+            <table className="table align-middle">
+
+              <thead>
+
+                <tr>
+
+                  <th>Sr No</th>
+
+                  <th>Item Name</th>
+
+                  <th>Price</th>
+
+                  <th>Quantity</th>
+
+                  <th>Amount</th>
+
+                  <th>Action</th>
+
+                </tr>
+
+              </thead>
+
+              <tbody>
+
+                {
+                  items.map((item, index) => (
+
+                    <tr key={index}>
+
+                      <td className="fw-bold">
+                        {index + 1}
+                      </td>
+
+                      <td>
+
+                        <input
+                          type="text"
+                          className="form-control premium-input"
+                          name="itemName"
+                          value={item.itemName}
+                          onChange={(e) =>
+                            handleItemChange(index, e)
+                          }
+                          placeholder="Item Name"
+                        />
+
+                      </td>
+
+                      <td>
+
+                        <input
+                          type="number"
+                          className="form-control premium-input"
+                          name="price"
+                          value={item.price}
+                          onChange={(e) =>
+                            handleItemChange(index, e)
+                          }
+                          placeholder="Price"
+                        />
+
+                      </td>
+
+                      <td>
+
+                        <input
+                          type="number"
+                          className="form-control premium-input"
+                          name="quantity"
+                          value={item.quantity}
+                          onChange={(e) =>
+                            handleItemChange(index, e)
+                          }
+                          placeholder="Qty"
+                        />
+
+                      </td>
+
+                      <td>
+
+                        <input
+                          type="text"
+                          className="form-control premium-input"
+                          value={item.amount}
+                          readOnly
+                        />
+
+                      </td>
+
+                      <td>
+
+                        <div className="d-flex gap-2 justify-content-center">
+
+                          <button
+                            className="action-btn add-btn"
+                            onClick={addItemRow}
+                          >
+
+                            <FaPlus />
+
+                          </button>
+
+                          <button
+                            className="action-btn delete-btn"
+                            onClick={() =>
+                              deleteItemRow(index)
+                            }
+                          >
+
+                            <FaTrash />
+
+                          </button>
+
+                        </div>
+
+                      </td>
+
+                    </tr>
+                  ))
+                }
+
+              </tbody>
+
+            </table>
+
+          </div>
+
+          {/* SUMMARY */}
+
+          <div className="summary-card">
+
+            <div className="row g-4">
+
+              <div className="col-md-6">
+
+                <div className="summary-box">
+
+                  <h4>
+                    Total Quantity
+                  </h4>
+
+                  <h2>
+                    {totalQuantity}
+                  </h2>
+
+                </div>
+
+              </div>
+
+              <div className="col-md-6">
+
+                <div className="summary-box">
+
+                  <h4>
+                    Grand Total
+                  </h4>
+
+                  <h2>
+                    ₹ {grandTotal}
+                  </h2>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+          {/* BUTTONS */}
+
+          <div className="button-section">
+
+            <button
+              className="premium-btn reset-btn"
+              onClick={resetForm}
+            >
+
+              <FaUndo className="me-2" />
+
+              Reset
+
+            </button>
+
+            <button
+              className="premium-btn preview-btn"
+              onClick={previewBill}
+            >
+
+              <FaEye className="me-2" />
+
+              Preview
+
+            </button>
+
+            <button
+              className="premium-btn export-btn"
+              onClick={exportBill}
+            >
+
+              <FaFileExport className="me-2" />
+
+              Export Bill
+
+            </button>
+
+          </div>
+
+        </motion.div>
 
       </div>
 
